@@ -6,15 +6,20 @@ on:
     branches:
       - main
 
+  workflow_dispatch:
+
 jobs:
+
+  # JOB 1: Build
   build:
+    name: Build Job
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
 
-      - name: Print Message
+      - name: Print Welcome Message
         run: echo "Welcome to GitHub Actions"
 
       - name: Display Current Date
@@ -24,6 +29,115 @@ jobs:
         run: |
           echo "Operating System:"
           uname -a
+          echo "Runner Name: $RUNNER_NAME"
+          echo "Runner OS: $RUNNER_OS"
+
+      - name: Build Application
+        run: echo "Building application..."
+
+      - name: Complete Build
+        run: echo "Build completed successfully"
+
+
+  # JOB 2: Test
+  test:
+    name: Test Job
+    runs-on: ubuntu-latest
+    needs: build
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Execute Unit Tests
+        run: echo "Executing unit tests..."
+
+      - name: Validate Application
+        run: echo "Application validation successful"
+
+      - name: Complete Testing
+        run: echo "Testing completed successfully"
+
+
+  # JOB 3: Code Quality
+  code-quality:
+    name: Code Quality Job
+    runs-on: ubuntu-latest
+    needs: build
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Code Quality Check
+        run: echo "Performing code quality checks..."
+
+      - name: Check Code Standards
+        run: echo "Code standards validation successful"
+
+
+  # JOB 4: Security Scan
+  security:
+    name: Security Scan Job
+    runs-on: ubuntu-latest
+    needs: build
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Security Scan
+        run: echo "Performing security scan..."
+
+      - name: Complete Security Check
+        run: echo "Security scan completed"
+
+
+  # JOB 5: Upload Artifact
+  artifact:
+    name: Artifact Job
+    runs-on: ubuntu-latest
+    needs:
+      - test
+      - code-quality
+      - security
+
+    steps:
+      - name: Create Build Artifact
+        run: |
+          mkdir -p output
+          echo "Sample application build output" > output/app.txt
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: application-build
+          path: output/app.txt
+
+
+  # JOB 6: Deploy
+  deploy:
+    name: Deployment Job
+    runs-on: ubuntu-latest
+    needs: artifact
+
+    steps:
+      - name: Download Artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: application-build
+          path: downloaded-artifact
+
+      - name: Verify Artifact
+        run: |
+          echo "Downloaded artifact:"
+          cat downloaded-artifact/app.txt
+
+      - name: Deploy Application
+        run: echo "Deploying application..."
+
+      - name: Deployment Status
+        run: echo "Application deployed successfully"
 
       - name: Complete Pipeline
-        run: echo "Pipeline executed successfully"
+        run: echo "CI CD Pipeline executed successfully"
