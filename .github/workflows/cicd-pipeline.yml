@@ -1,4 +1,28 @@
 
-name: CI CD Pipeline
+name: CICD Pipeline
 
+on:
+  push:
+    branches:
+      - main
 
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v2
+
+      - name: Print Message
+        run: echo "Welcome to Github actions"
+
+      - name: Display Current Date
+        run: date
+
+      - name: Display Runner Information
+        run: |
+          echo "Operating System:"
+          uname -a
+      - name: Complete Pipeline
+        run: echo "Pipeline executed successfully"
